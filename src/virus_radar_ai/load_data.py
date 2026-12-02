@@ -11,7 +11,11 @@ PROJECT_ROOT = Path.cwd().parent
 DATA_DIR = PROJECT_ROOT / "data" / "data_splits"
 
 def load_HF_datasplits():
-
+    """
+    Fetches the datasets from Hugging Face and returns the training, validation and test
+    dataframes which it conveniently stores in the data/data_splits folder if it hasn't
+    done so before
+    """
     if (DATA_DIR / "train_hf.csv").exists() \
         & (DATA_DIR / "val_hf.csv").exists() \
         & (DATA_DIR / "test_hf.csv").exists():

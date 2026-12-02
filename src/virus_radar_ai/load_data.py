@@ -1,0 +1,38 @@
+"""
+This module loads the data.
+"""
+
+import os
+import pandas as pd
+from pathlib import Path
+from datasets import load_dataset
+
+PROJECT_ROOT = Path.cwd().parent
+DATA_DIR = PROJECT_ROOT / "data" / "data_splits"
+
+def load_HF_datasplits():
+
+    if (DATA_DIR / "train_hf.csv").exists() \
+        & (DATA_DIR / "val_hf.csv").exists() \
+        & (DATA_DIR / "test_hf.csv").exists():
+
+        df_train = pd.read_csv(DATA_DIR / "train_hf.csv")
+        df_val = pd.read_csv(DATA_DIR / "val_hf.csv")
+        df_test = pd.read_csv(DATA_DIR / "test_hf.csv")
+
+    else:
+
+        ds = load_dataset("duttaprat/HVUE",
+            data_dir="Pathogenicity/standard_capped_1000bp",
+            data_files={"train": "train.csv", "validation": "dev.csv", "test": "test.csv"})
+
+        df_train = pd.DataFrame(ds['train'])
+        df_val = pd.DataFrame(ds['validation'])
+        df_test = pd.DataFrame(ds['test'])
+
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        df_train.to_csv(DATA_DIR / "train_hf.csv", index=False)
+        df_val.to_csv(DATA_DIR / "val_hf.csv", index=False)
+        df_test.to_csv(DATA_DIR / "test_hf.csv", index=False)
+
+    return df_train, df_val, df_test

@@ -83,12 +83,10 @@ venv.bak/
 notebooks/*
 data/*
 !data/.gitkeep
-raw_data/*
-processed_data/*
 model/*
 !model/.gitkeep
-!processed_data/.gitkeep
-!data/raw_data/.gitkeep
+!data/processed_data
+!data/raw_data
 !api/.gitkeep
 
 # Files extension

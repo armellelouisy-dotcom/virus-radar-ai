@@ -82,12 +82,14 @@ venv.bak/
 # Project
 notebooks/*
 data/*
+!data/.gitkeep
 raw_data/*
 processed_data/*
 model/*
 !model/.gitkeep
 !processed_data/.gitkeep
-!raw_data/.gitkeep
+!data/raw_data/.gitkeep
+!api/.gitkeep
 
 # Files extension
 *.ipynb

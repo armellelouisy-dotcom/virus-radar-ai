@@ -85,8 +85,9 @@ data/*
 !data/.gitkeep
 model/*
 !model/.gitkeep
-!data/processed_data
-!data/raw_data
+
+!data/processed_data/.gitkeep
+!data/raw_data/.gitkeep
 !api/.gitkeep
 
 # Files extension

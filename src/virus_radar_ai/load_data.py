@@ -1,11 +1,12 @@
 """
-This module loads the data.
+This module loads the data and merges it into one dataset.
 """
 
 import os
 import pandas as pd
 from pathlib import Path
 from datasets import load_dataset
+from virus_radar_ai.token_encode import tokens_encode
 
 PROJECT_ROOT = Path.cwd().parent
 DATA_DIR = PROJECT_ROOT / "data" / "data_splits"
@@ -40,3 +41,24 @@ def load_HF_datasplits():
         df_test.to_csv(DATA_DIR / "test_hf.csv", index=False)
 
     return df_train, df_val, df_test
+
+def data_merge():
+    """
+    Merges the three datasets that were loaded from Hugging Face to create one
+    complete dataset and drops possible duplicates.
+    """
+    df_train, df_val, df_test = load_HF_datasplits()
+    df_all = pd.concat([df_train, df_val, df_test])
+    df_final = df_all.drop_duplicates()
+
+    return df_final
+
+def data_cleaner():
+    """
+    Cleans the merged dataset, removing the rows that have other values than the
+    A, T, C, G nucleotides, shuffles and reindexes.
+    """
+    dataset = data_merge()
+    df_clean = dataset[dataset['sequence'].apply(tokens_encode).map(lambda x : [0] not in x)]
+    df_clean = df_clean.sample(frac=1).reset_index(drop=True)
+    return df_clean

@@ -6,6 +6,7 @@ import os
 import pandas as pd
 from pathlib import Path
 from datasets import load_dataset
+from virus_radar_ai.token_encode import tokens_encode
 
 PROJECT_ROOT = Path.cwd().parent
 DATA_DIR = PROJECT_ROOT / "data" / "data_splits"
@@ -51,3 +52,13 @@ def data_merge():
     df_final = df_all.drop_duplicates()
 
     return df_final
+
+def data_cleaner():
+    """
+    Cleans the merged dataset, removing the rows that have other values than the
+    A, T, C, G nucleotides, shuffles and reindexes.
+    """
+    dataset = data_merge()
+    df_clean = dataset[dataset['sequence'].apply(tokens_encode).map(lambda x : [0] not in x)]
+    df_clean = df_clean.sample(frac=1).reset_index(drop=True)
+    return df_clean

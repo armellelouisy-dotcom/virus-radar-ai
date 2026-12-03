@@ -1,5 +1,5 @@
 """
-This module loads the data.
+This module loads the data and merges it into one dataset.
 """
 
 import os
@@ -40,3 +40,14 @@ def load_HF_datasplits():
         df_test.to_csv(DATA_DIR / "test_hf.csv", index=False)
 
     return df_train, df_val, df_test
+
+def data_merge():
+    """
+    Merges the three datasets that were loaded from Hugging Face to create one
+    complete dataset and drops possible duplicates.
+    """
+    df_train, df_val, df_test = load_HF_datasplits()
+    df_all = pd.concat([df_train, df_val, df_test])
+    df_final = df_all.drop_duplicates()
+
+    return df_final

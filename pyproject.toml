@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.2.0",
+    "fastapi>=0.165.1",
     "keras>=3.15.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
@@ -17,6 +18,7 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "tensorflow>=2.22.0",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]

@@ -13,6 +13,8 @@ def my_train_test_split(df_train, dbscan):
     splits the clusters intro 3 groups
     """""
 
+    borne = df_train.describe().loc["75%", "cluster"]
+
     #adds DBSCAN cluster labels to the df
     df_train["cluster"] = dbscan
 
@@ -24,13 +26,13 @@ def my_train_test_split(df_train, dbscan):
 
     #selects clusters containing less than 50sequences
     #creates a df contraining only those sequences
-    cluster_head = cluster_sizes[(cluster_sizes > -1) & (cluster_sizes < 50)].index
+    cluster_head = cluster_sizes[(cluster_sizes.index > -1) & (cluster_sizes.index < borne)].index
     df_head = df_train[df_train["cluster"].isin(cluster_head)]
 
     #selects clusters containing between 50 and 100 sequences
     #create df contraining only those sequences
-    cluster_tail = cluster_sizes[(cluster_sizes >= 50) & (cluster_sizes <= 100)].index
-    df_tail = dftrainl[df_train["cluster"].isin(cluster_tail)]
+    cluster_tail = cluster_sizes[(cluster_sizes.index >= borne)].index
+    df_tail = df_train[df_train["cluster"].isin(cluster_tail)]
 
 
     """""
@@ -43,9 +45,12 @@ def my_train_test_split(df_train, dbscan):
     #splits into train and val subsets while keeping clusters together:
     #by generating indices for train and val subsets
     split = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
-    train_idx, val_idx = next(split.split(df_head, groups=df_head["cluster"]))
-    train_idx, val_idx = next(split.split(df_tail, groups=df_tail["cluster"]))
 
+    train_idx_head, val_idx_head = next(split.split(df_head, groups=df_head["cluster"]))
+    train_idx_tail, val_idx_tail = next(split.split(df_tail, groups=df_tail["cluster"]))
+
+    train_idx = np.concatenate([train_idx_head, train_idx_tail])
+    val_idx = np.concatenate([val_idx_head, val_idx_tail])
 
     #selects train & val sequences using indices
     train = df_train.iloc[train_idx]

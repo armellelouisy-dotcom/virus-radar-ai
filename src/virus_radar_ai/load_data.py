@@ -6,7 +6,7 @@ import os
 import pandas as pd
 from pathlib import Path
 from datasets import load_dataset
-from virus_radar_ai.token_encode import tokens_encode
+from virus_radar_ai.preprocessing.token_encode import tokens_encode
 
 PROJECT_ROOT = Path.cwd().parent
 DATA_DIR = PROJECT_ROOT / "data" / "data_splits"

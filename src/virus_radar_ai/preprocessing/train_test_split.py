@@ -116,9 +116,9 @@ def my_train_test_split(k: 8, eps: 0.05):
                         index=False)
         df_val.to_csv(f'../data/raw_data/df_val/df_val_{eps}_k{k}.csv',
                         index=False)
-        params = {
-            "eps": eps,
-            "k": k,
-            "split": "custom"
-        }
+    params = {
+        "eps": eps,
+        "k": k,
+        "split": "custom"
+    }
     return df_train, df_val, df_test, params

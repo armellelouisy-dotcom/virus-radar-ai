@@ -2,7 +2,9 @@
 This module saves a trained model.
 """
 
+import os
 import joblib
+import subprocess
 
 def reorder_params(params, desired_order):
     """
@@ -11,7 +13,19 @@ def reorder_params(params, desired_order):
     """
     return {k: params[k] for k in desired_order if k in params}
 
-def save_joblib(model, params, format):
+def upload_model_to_bucket(local_path):
+    remote_path = f"gs://{os.environ["BUCKET_NAME"]}/{local_path}"
+
+    result = subprocess.run(
+        ["gcloud", "storage", "cp", f"../{local_path}", remote_path],
+        capture_output=True,
+        text=True
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError("Google Cloud Storage upload failed")
+
+def save_model(model, params, format):
     """
     Saves the model with a filename in the following order
     params = {
@@ -30,10 +44,14 @@ def save_joblib(model, params, format):
     for k,v in reordered_params.items():
         filename += k + str(v) + "_"
     if format == "joblib":
-        with open(f'../models/{filename}.joblib', 'wb') as f:
+        local_path = f"models/{filename}.joblib"
+        with open(f'../{local_path}', 'wb') as f:
             joblib.dump(model, f)
+        upload_model_to_bucket(local_path)
     elif format == "keras":
-        model.save(f'../models/{filename}.keras')
+        local_path = f"models/{filename}.keras"
+        model.save(f'../{local_path}')
+        upload_model_to_bucket(local_path)
     else:
         try:
             raise ValueError("Format can only either be 'joblib' or 'keras'")

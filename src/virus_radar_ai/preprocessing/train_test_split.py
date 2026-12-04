@@ -75,12 +75,12 @@ def my_train_test_split(k: 8, eps: 0.05):
         #selects all sequences identified as noise by dbscan
         df_noise = df_final[df_final["cluster"] == -1]
 
-        #selects clusters containing less than 50sequences
+        #selects clusters containing less than the 75th quartile
         #creates a df contraining only those sequences
         cluster_head = cluster_sizes[(cluster_sizes.index > -1) & (cluster_sizes.index < borne)].index
         df_head = df_final[df_final["cluster"].isin(cluster_head)]
 
-        #selects clusters containing between 50 and 100 sequences
+        #selects clusters containing more than the 75th quartile
         #create df contraining only those sequences
         cluster_tail = cluster_sizes[(cluster_sizes.index >= borne)].index
         df_tail = df_final[df_final["cluster"].isin(cluster_tail)]
@@ -99,23 +99,26 @@ def my_train_test_split(k: 8, eps: 0.05):
         train_idx_head, val_idx_head = next(split.split(df_head, groups=df_head["cluster"]))
         train_idx_tail, val_idx_tail = next(split.split(df_tail, groups=df_tail["cluster"]))
 
-        train_idx = np.concatenate([train_idx_head, train_idx_tail])
-        val_idx = np.concatenate([val_idx_head, val_idx_tail])
+        df_train = pd.concat([
+        df_head.iloc[train_idx_head],
+        df_tail.iloc[train_idx_tail],
+        train_noise,
+        ]).reset_index(drop=True)
 
-
-        #selects train & val sequences using indices
-        df_train = df_final.iloc[train_idx]
-        df_val = df_final.iloc[val_idx]
-
-
-        # combine each subsets into large train and val df
-        df_train = pd.concat([df_train, train_noise]).reset_index(drop=True)
-        df_val = pd.concat([df_val, val_noise]).reset_index(drop=True)
+        df_val = pd.concat([
+        df_head.iloc[val_idx_head],
+        df_tail.iloc[val_idx_tail],
+        val_noise,
+        ]).reset_index(drop=True)
 
         # Exports train and val dataframes
         df_train.to_csv(f'../data/raw_data/df_train/df_train_{eps}_k{k}.csv',
                         index=False)
         df_val.to_csv(f'../data/raw_data/df_val/df_val_{eps}_k{k}.csv',
                         index=False)
-
-    return df_train, df_val, df_test
+        params = {
+            "eps": eps,
+            "k": k,
+            "split": "custom"
+        }
+    return df_train, df_val, df_test, params

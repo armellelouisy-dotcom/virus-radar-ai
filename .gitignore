@@ -88,6 +88,10 @@ model/*
 !data/data_splits/.gitkeep
 !data/processed_data/.gitkeep
 !data/raw_data/.gitkeep
+!data/raw_data/df_clusters/.gitkeep
+!data/raw_data/df_test/.gitkeep
+!data/raw_data/df_val/.gitkeep
+!data/raw_data/df_train/.gitkeep
 !api/.gitkeep
 
 # Files extension

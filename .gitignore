@@ -82,8 +82,8 @@ venv.bak/
 # Project
 notebooks/*
 !data/.gitkeep
-model/*
-!model/.gitkeep
+models/*
+!models/.gitkeep
 
 !data/data_splits/.gitkeep
 !data/processed_data/.gitkeep

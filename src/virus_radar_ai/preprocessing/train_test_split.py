@@ -5,7 +5,7 @@ similarity between sequences and then clusterizes them and splits them into
 each dataframe.
 """
 
-from virus_radar_ai.test_splitter import test_split
+from virus_radar_ai.preprocessing.test_splitter import test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neighbors import NearestNeighbors
 from sklearn.cluster import DBSCAN

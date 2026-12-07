@@ -13,7 +13,7 @@ def reorder_params(params, desired_order):
     """
     return {k: params[k] for k in desired_order if k in params}
 
-def upload_model_to_bucket(local_path):
+def upload_to_bucket(local_path):
     remote_path = f"gs://{os.environ["BUCKET_NAME"]}/{local_path}"
 
     result = subprocess.run(
@@ -25,7 +25,7 @@ def upload_model_to_bucket(local_path):
     if result.returncode != 0:
         raise RuntimeError("Google Cloud Storage upload failed")
 
-def save_model(model, params, format):
+def save_model(model, encoder, params, format):
     """
     Saves the model with a filename in the following order
     params = {
@@ -44,14 +44,21 @@ def save_model(model, params, format):
     for k,v in reordered_params.items():
         filename += k + str(v) + "_"
     if format == "joblib":
-        local_path = f"models/{filename}.joblib"
-        with open(f'../{local_path}', 'wb') as f:
+        local_path_model = f"models/{filename}.joblib"
+        local_path_encoder = f"encoders/{filename}.joblib"
+        with open(f'../{local_path_model}', 'wb') as f:
             joblib.dump(model, f)
-        upload_model_to_bucket(local_path)
+        with open(f'../{local_path_encoder}', 'wb') as f:
+                joblib.dump(encoder, f)
+        upload_to_bucket(local_path_model)
+        upload_to_bucket(local_path_encoder)
     elif format == "keras":
-        local_path = f"models/{filename}.keras"
-        model.save(f'../{local_path}')
-        upload_model_to_bucket(local_path)
+        local_path_model = f"models/{filename}.keras"
+        local_path_encoder = f"encoders/{filename}.joblib"
+        model.save(f'../{local_path_model}')
+        encoder.save(f'../{local_path_encoder}')
+        upload_to_bucket(local_path_model)
+        upload_to_bucket(local_path_encoder)
     else:
         try:
             raise ValueError("Format can only either be 'joblib' or 'keras'")

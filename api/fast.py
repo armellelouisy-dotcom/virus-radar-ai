@@ -3,8 +3,10 @@ FastAPI application for serving the virus-radar model.
 """
 
 import os
+import ipdb
+import pandas as pd
 from fastapi import FastAPI
-from virus_radar_ai.predict import load_model, predict
+from virus_radar_ai.predict import load_model, load_encoder, predict
 
 # FastAPI instance
 app = FastAPI()
@@ -15,10 +17,22 @@ def root():
     """Root endpoint returning a greeting to Agathe."""
     return {"greeting": "Hello Agathe!"}
 
-@app.get("/baseline/predict")
-def root():
-    """Root endpoint returning the baseline model (naivebayes with 3-mers trained on HF splits)"""
-    sequences = "ATGCGTACGTTAGCCGATCGATTACGCGTACGTAGCTAGC"
-    model = load_model(os.environ["MODEL_PATH"])
-    y_pred = predict(model, sequences)
-    return {"Pathogenicity": y_pred[0]}
+@app.get("/predict")
+def predict_endpoint(
+    model_path: str,
+    sequence: str,
+):
+    """Endpoint to get predictions from the model."""
+    model = load_model(model_path)
+    encoder = load_encoder(model_path.replace("models", "encoders"))
+
+    if(model_path.endswith(".joblib")):
+        sequence = encoder.transform(pd.Series(sequence))
+
+    prediction = predict(
+        model, sequence
+    )
+
+    return {
+        "pathogenicity": int(prediction[0])
+    }

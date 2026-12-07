@@ -84,6 +84,8 @@ notebooks/*
 !data/.gitkeep
 models/*
 !models/.gitkeep
+encoders/*
+!encoders/.gitkeep
 
 !data/data_splits/.gitkeep
 !data/processed_data/.gitkeep

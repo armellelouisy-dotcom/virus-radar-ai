@@ -23,6 +23,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY src/ src/
 COPY api/ api/
 RUN mkdir models
+RUN mkdir encoders
 
 # Install the project
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -47,6 +48,7 @@ COPY --from=builder /app/src /app/src
 
 # Uncomment if your model is included in the image
 COPY --from=builder /app/models /app/models
+COPY --from=builder /app/encoders /app/encoders
 
 EXPOSE 8080
 

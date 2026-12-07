@@ -56,7 +56,8 @@ def save_model(model, encoder, params, format):
         local_path_model = f"models/{filename}.keras"
         local_path_encoder = f"encoders/{filename}.joblib"
         model.save(f'../{local_path_model}')
-        encoder.save(f'../{local_path_encoder}')
+        with open(f'../{local_path_encoder}', 'wb') as f:
+            joblib.dump(encoder, f)
         upload_to_bucket(local_path_model)
         upload_to_bucket(local_path_encoder)
     else:

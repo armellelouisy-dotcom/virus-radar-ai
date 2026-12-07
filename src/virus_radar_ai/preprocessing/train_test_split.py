@@ -6,6 +6,7 @@ each dataframe.
 """
 
 from virus_radar_ai.preprocessing.test_splitter import test_split
+from virus_radar_ai.load_data import data_merge
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.neighbors import NearestNeighbors
 from sklearn.cluster import DBSCAN
@@ -120,5 +121,30 @@ def my_train_test_split(k: 8, eps: 0.05):
         "eps": eps,
         "k": k,
         "split": "custom"
+    }
+    return df_train, df_val, df_test, params
+
+def bad_train_test_split():
+    if (DATA_DIR / f"df_train/bad_df_train.csv").exists() \
+        & (DATA_DIR / f"df_val/bad_df_val.csv").exists() \
+        & (DATA_DIR / f"df_test/bad_df_test.csv").exists():
+
+        df_train = pd.read_csv(DATA_DIR / f"df_train/bad_df_train.csv")
+        df_val = pd.read_csv(DATA_DIR / f"df_val/bad_df_val.csv")
+        df_test = pd.read_csv(DATA_DIR / f"df_test/bad_df_test.csv")
+
+    else:
+        df_final = data_merge()
+        df_train_, df_test = train_test_split(df_final, test_size=0.05)
+        df_train, df_val =train_test_split(df_train_, test_size=0.2)
+        df_train_.to_csv(f'../data/raw_data/df_train/bad_df_train.csv',
+                        index=False)
+        df_val.to_csv(f'../data/raw_data/df_val/bad_df_val.csv',
+                        index=False)
+        df_test.to_csv(f'../data/raw_data/df_test/bad_df_test.csv',
+                        index=False)
+
+    params = {
+        "split": "bad"
     }
     return df_train, df_val, df_test, params

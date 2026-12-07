@@ -32,7 +32,7 @@ def save_model(model, params, format):
         "model": str,
         "eps": float,
         "k" : int,
-        "split": "hf" | "custom",
+        "split": "hf" | "custom" | "bad",
     }
     """
     filename = ""

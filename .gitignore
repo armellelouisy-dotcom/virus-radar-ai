@@ -86,6 +86,7 @@ models/*
 !models/.gitkeep
 encoders/*
 !encoders/.gitkeep
+virus_family_load/*
 
 !data/data_splits/.gitkeep
 !data/processed_data/.gitkeep

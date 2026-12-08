@@ -3,7 +3,6 @@ FastAPI application for serving the virus-radar model.
 """
 
 import os
-import ipdb
 import pandas as pd
 from fastapi import FastAPI
 from keras.utils import pad_sequences

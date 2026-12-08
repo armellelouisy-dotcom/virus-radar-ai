@@ -3,7 +3,7 @@ This module encodes the dataframe sequences using the kmer-encoding method.
 """
 
 import numpy as np
-from virus_radar_ai.preprocessing.ohe_encode import one_hot_encode
+from virus_radar_ai.preprocessing.token_encode import tokens_encode
 
 def kmer_encode(sequence, k):
 
@@ -13,7 +13,7 @@ def kmer_encode(sequence, k):
 
     encoded_kmers = []
     for kmer in sequence_split:
-        encoded_kmers.append(one_hot_encode(kmer))
+        encoded_kmers.append(tokens_encode(kmer))
 
     return np.array(encoded_kmers)
 

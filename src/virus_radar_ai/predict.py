@@ -9,7 +9,6 @@ from keras import models
 import os
 from google.cloud import storage
 from virus_radar_ai.cloud_utils import download_blob
-import ipdb
 
 from sklearn import set_config
 set_config(transform_output="pandas")

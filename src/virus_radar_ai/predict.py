@@ -33,13 +33,12 @@ def load_model(model_path: str):
 
 def load_encoder(encoder_path: str):
     """Load a trained encoder from the specified file path."""
-    path = find_path("encoders", encoder_path)
     if(os.environ['MODEL_SOURCE'] == "gcs"):
-        if not os.path.exists(path):
-            download_blob(os.environ['BUCKET_NAME'], path, path)
-    if path.endswith(".keras"):
-        return models.load_model(path)
-    model = joblib.load(path)
+        if not os.path.exists(encoder_path):
+            download_blob(os.environ['BUCKET_NAME'], encoder_path, encoder_path)
+    if encoder_path.endswith(".keras"):
+        return models.load_model(encoder_path)
+    model = joblib.load(encoder_path)
     return model
 
 def load_test_data(test_data_path: str) -> pd.DataFrame:

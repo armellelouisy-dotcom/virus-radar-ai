@@ -42,18 +42,21 @@ def predict_endpoint(
 def best_predict(sequence: str):
     """Endpoint to get a prediction from our best model."""
 
-    MODEL_PATH = 'modelcnn3_k7_splitcustom_'
+    MODEL_PATH = 'modelknn_eps0.05_k5_splitcustom_'
 
-    path = find_path("models", MODEL_PATH)
-    model = load_model(path)
-    encoder = load_encoder(MODEL_PATH)
+    model_path = find_path("models", MODEL_PATH)
+    encoder_path = find_path("encoders", MODEL_PATH)
+    model = load_model(model_path)
 
-    if path.endswith(".keras"):
+    if model_path.endswith(".keras"):
+        encoder = load_encoder(encoder_path)
         data = encoder.transform(pd.DataFrame({'sequence': [sequence]})).drop(columns='sequence').values[0]
         data = pad_sequences(data, maxlen=1000, dtype= 'float32', padding= 'post', value= -1000)
         prediction_prob = predict(model, data)[0][0]
     else:
-        data = encoder.transform(pd.DataFrame({'sequence': [sequence]}))
+        encoder = load_encoder(encoder_path)
+        data = encoder.transform(pd.Series({'sequence': sequence}))
+
         prediction_prob = predict(model, data)[0]
 
     if prediction_prob > 0.5 :

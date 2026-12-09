@@ -42,7 +42,7 @@ def predict_endpoint(
 def best_predict(sequence: str):
     """Endpoint to get a prediction from our best model."""
 
-    MODEL_PATH = 'modelknn_eps0.05_k8_splitcustom_'
+    MODEL_PATH = 'modelcnn3_k7_splitcustom_'
 
     path = find_path("models", MODEL_PATH)
     model = load_model(path)

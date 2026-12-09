@@ -6,7 +6,7 @@ import os
 import pandas as pd
 from fastapi import FastAPI
 from keras.utils import pad_sequences
-from virus_radar_ai.predict import load_model, load_encoder, predict, find_path
+from virus_radar_ai.predict import load_model, load_encoder, predict, find_path, load_test_data
 
 
 # FastAPI instance
@@ -63,4 +63,24 @@ def best_predict(sequence: str):
 
     return {
         "pathogenicity": prediction
+    }
+
+@app.get("/random_sequence")
+def get_random_sequence(pathogenicity: int = None):
+    """
+    Endpoint to get a random sequence from the test data.
+    If pathogenicity is specified, it filters the sequences by that label.
+    """
+
+    DF_TEST_PATH = 'df_test_0.05_k8'
+
+    df_test = load_test_data(DF_TEST_PATH)
+    if pathogenicity is not None:
+        df_test = df_test[df_test['label'] == pathogenicity]
+    else:
+        df_test = df_test[df_test['label'].isin([0, 1])]
+    random_sequence = df_test.sample(n=1)['sequence'].values[0]
+
+    return {
+        "sequence": random_sequence
     }
